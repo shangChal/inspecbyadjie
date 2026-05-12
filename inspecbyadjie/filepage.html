@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feeder Inspection Dashboard - Tanjungpandan</title>
+    <style>
+        /* --- GLOBAL & VARIABLES --- */
+        :root {
+            --navy-accent: #0a192f;
+            --navy-deep: #1a365d;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-lux: 0 8px 32px rgba(0, 0, 0, 0.25);
+            --text-gray: #4a5568;
+            --text-light: #a0aec0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif; 
+            background: #f4f7f9; /* Memberi kontras sedikit agar glassmorphism terlihat */
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* --- KEYFRAMES ANIMATION --- */
+        @keyframes textShine {
+            0% { background-position: 150% center; }
+            35% { background-position: -50% center; }
+            100% { background-position: -50% center; }
+        }
+
+        @keyframes shine { 0% { left: -150%; } 100% { left: 150%; } }
+
+        @keyframes lightningStrike {
+            0% { background-position: 150% center; filter: brightness(1); }
+            5% { background-position: -50% center; filter: brightness(1.8); }
+            10% { background-position: -50% center; filter: brightness(1); }
+            100% { background-position: -50% center; }
+        }
+
+        /* --- HEADER SECTION --- */
+        .text-header-container {
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: #fff;
+        }
+
+        .shimmer-text {
+            margin: 0;
+            font-size: 18px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--navy-deep); 
+            background: linear-gradient(to right, #1a365d 0%, #1a365d 40%, #ffffff 50%, #1a365d 60%, #1a365d 100%);
+            background-size: 300% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 10s ease-in-out infinite;
+            line-height: 1.2;
+        }
+
+        .subtitle-text {
+            margin: 5px 0 0 0;
+            font-size: 9px;
+            color: var(--text-light); 
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- DASHBOARD TEAM CARDS --- */
+        .dashboard-wrapper {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            padding: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .team-box {
+            flex: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .team-name {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 10s ease-in-out infinite;
+            background-size: 300% auto;
+        }
+
+        .navy-shimmer { background-image: linear-gradient(to right, #1a365d 0%, #1a365d 40%, #ffffff 50%, #1a365d 60%, #1a365d 100%); }
+        .orange-shimmer { background-image: linear-gradient(to right, #8b4513 0%, #8b4513 40%, #ffffff 50%, #8b4513 60%, #8b4513 100%); }
+
+        .info-card {
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+        }
+
+        .date-box-iskra { background: linear-gradient(135deg, #e1e8f0 0%, #cbd5e0 100%); border-left: 4px solid var(--navy-deep); }
+        .date-box-svet { background: linear-gradient(135deg, #ffeddb 0%, #fbd38d 100%); border-left: 4px solid #8b4513; }
+
+        .label { font-size: 8px; color: var(--text-gray); font-weight: 800; display: block; text-transform: uppercase; margin-bottom: 2px; }
+        .value { font-size: 11px; font-weight: 700; }
+
+        /* STATUS COLORS */
+        .status-tier1 { background-color: #e0f2fe !important; border-left: 4px solid #0ea5e9 !important; color: #0369a1 !important; }
+        .status-tier2 { background-color: #fff7ed !important; border-left: 4px solid #f97316 !important; color: #9a3412 !important; }
+        .status-visio { background-color: #eef2ff !important; border-left: 4px solid #4338ca !important; color: #312e81 !important; }
+        .status-red { background-color: #fff5f5 !important; border-left: 4px solid #e53e3e !important; color: #c53030 !important; }
+        .status-gray { background-color: #f7fafc !important; border-left: 4px solid #4a5568 !important; color: #2d3748 !important; }
+
+        /* --- TABLE SECTION --- */
+        .table-container { width: 100%; padding: 0 10px; margin-bottom: 80px; }
+        table { border-collapse: collapse; width: 100%; background: white; table-layout: fixed; border-radius: 8px; overflow: hidden; }
+        thead th { background-color: #2c3e50; color: white; padding: 12px 5px; font-size: 10px; text-transform: uppercase; }
+        td { border: 1px solid #cbd5e0; padding: 10px 4px; text-align: center; vertical-align: middle; }
+        
+        .penyulang-name { background-color: #f8fafc; font-weight: bold; font-size: 12px; }
+        .date-label { font-size: 10px; color: #718096; display: block; font-style: italic; margin-bottom: 3px; font-weight: bold;}
+
+        .bar-container {
+            position: relative; width: 90%; height: 30px; background-color: #edf2f7;
+            border-radius: 10px; margin: 0 auto 8px; overflow: hidden; border: 1px solid #a0aec0;
+        }
+        .bar-fill { 
+            height: 100%; width: 0; transition: width 1.5s cubic-bezier(0.1, 0.5, 0.5, 1);
+            position: relative;
+        }
+        .bar-fill::after {
+            content: ""; position: absolute; top: 0; left: -150%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shine 2.5s infinite;
+        }
+        .blue-fill { background: linear-gradient(90deg, #3182ce, #63b3ed, #3182ce); }
+        .orange-fill { background: linear-gradient(90deg, #dd6b20, #f6ad55, #dd6b20); }
+        .bar-text { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; z-index: 2; }
+
+        /* BUTTONS */
+        .btn-group { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+        .btn {
+            text-decoration: none; padding: 5px 8px; font-size: 9px; font-weight: bold;
+            border-radius: 4px; color: white !important; transition: 0.3s; 
+            border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-empty { opacity: 0.3; filter: grayscale(1); pointer-events: none; }
+        .btn-biru { background-color: #3182ce; }
+        .btn-orange { background-color: #dd6b20; }
+        .btn-navy { background-color: #1a365d; }
+
+        /* --- FLOATING NAVBAR (GLASSMORPHISM) --- */
+        .floating-trigger {
+            position: fixed; bottom: 25px; right: 20px; width: 55px; height: 55px;
+            background: var(--navy-accent); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-lux); cursor: pointer; z-index: 10001;
+            border: 2px solid var(--glass-border); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .floating-trigger:hover { transform: scale(1.1); }
+
+        .bolt-icon { width: 20px; height: 30px; position: relative; }
+        .bolt-icon::before, .bolt-icon::after {
+            content: ''; position: absolute; width: 12px; height: 16px; background: #fff;
+            clip-path: polygon(100% 0, 0 100%, 100% 100%); transform: skewX(-20deg);
+        }
+        .bolt-icon::before { top: 0; left: 2px; }
+        .bolt-icon::after { bottom: 0; right: 2px; transform: skewX(-20deg) rotate(180deg); }
+
+        .nav-popup {
+            position: fixed; bottom: 90px; right: 20px; width: 200px;
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 18px; padding: 10px 0;
+            display: flex; flex-direction: column; opacity: 0; visibility: hidden;
+            transform: scale(0.8) translateY(20px); transform-origin: bottom right;
+            transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 10000;
+        }
+        .nav-popup.active { opacity: 1; visibility: visible; transform: scale(1) translateY(0); }
+
+        .nav-item {
+            text-decoration: none; color: var(--navy-accent); font-size: 12px; font-weight: 700;
+            padding: 10px 20px; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.3); padding-left: 25px; color: #000; }
+
+        .close-pop { text-align: right; padding: 0 15px; font-size: 20px; color: var(--navy-accent); cursor: pointer; }
+
+        /* --- FOOTER --- */
+        .footer-container { padding: 20px 10px; text-align: center; }
+        .footer-text {
+            font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+            background: linear-gradient(115deg, #94a3b8 0%, #94a3b8 45%, #fff 50%, #00d2ff 53%, #94a3b8 56%, #94a3b8 100%);
+            background-size: 300% auto; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: lightningStrike 6s ease-in-out infinite;
+        }
+
+        #loading { padding: 40px; text-align: center; font-weight: bold; color: var(--navy-deep); }
+
+        /* MOBILE OPTIMIZATION */
+        @media (max-width: 480px) {
+            .shimmer-text { font-size: 14px; }
+            .team-name { font-size: 14px; }
+            .footer-text { font-size: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="text-header-container">
+        <h1 class="shimmer-text">FEEDER INSPECTION & PROGRESS MONITORING</h1>
+        <h1 class="shimmer-text">Tanjungpandan</h1>
+        <p class="subtitle-text">Real-time Data Synchronization Active</p>
+    </header>
+
+    <section class="dashboard-wrapper">
+        <div class="team-box">
+            <div class="team-name navy-shimmer">ISKRA TEAM</div>
+            <div class="info-card date-box-iskra">
+                <span class="label">DATE</span>
+                <div id="iskra-date" class="value">...</div>
+            </div>
+            <div id="iskra-work-card" class="info-card">
+                <span class="label">ON GOING</span>
+                <div id="iskra-work" class="value">...</div>
+            </div>
+        </div>
+
+        <div class="team-box">
+            <div class="team-name orange-shimmer">SVET TEAM</div>
+            <div class="info-card date-box-svet">
+                <span class="label">DATE</span>
+                <div id="svet-date" class="value">...</div>
+            </div>
+            <div id="svet-work-card" class="info-card">
+                <span class="label">ON GOING</span>
+                <div id="svet-work" class="value">...</div>
+            </div>
+        </div>
+    </section>
+
+    <main class="table-container">
+        <div id="loading">SYNCHRONIZING...</div>
+        <div id="display-tabel"></div>
+    </main>
+
+    <footer class="footer-container">
+        <p class="footer-text">© 2026 Adjie Almanda. All Rights Reserved.</p>
+    </footer>
+
+    <div class="floating-trigger" id="pop-trigger">
+        <div class="bolt-icon"></div>
+    </div>
+
+    <nav class="nav-popup" id="nav-popup">
+        <div class="close-pop" id="pop-close">&times;</div>
+        <a href="filepage.html" class="nav-item">Home</a>
+        <a href="gardupage.html" class="nav-item">Gardu</a>
+        <a href="gardumappage.html" class="nav-item">Gardu Maps</a>
+        <a href="switchingpage.html" class="nav-item">Switching</a>
+        <a href="switchingmappage.html" class="nav-item">Switching Maps</a>
+    </nav>
+
+    <script>
+        const dashboardCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQr9Ew6aRGYyZWt20wPxQmGtBCECP8SpqKaXkN6K0IkVmoLFt47cUlqioQhqCRRwBih-1qfqAdKiyvy/pub?gid=1212768764&single=true&output=csv";
+        const tableCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQr9Ew6aRGYyZWt20wPxQmGtBCECP8SpqKaXkN6K0IkVmoLFt47cUlqioQhqCRRwBih-1qfqAdKiyvy/pub?gid=1000967783&single=true&output=csv";
+
+        // CSV Parser
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuote = false;
+            for (let char of line) {
+                if (char === '"') inQuote = !inQuote;
+                else if (char === ',' && !inQuote) {
+                    result.push(cur);
+                    cur = '';
+                } else cur += char;
+            }
+            result.push(cur);
+            return result;
+        }
+
+        function clean(val) { 
+            if(!val) return 0; 
+            let c = val.replace(/[%"\s]/g, "").replace(",", "."); 
+            return parseFloat(c) || 0; 
+        }
+
+        function applyStatusColor(cardId, value) {
+            const val = value.toUpperCase();
+            const card = document.getElementById(cardId);
+            if(!card) return;
+            card.classList.remove('status-tier1', 'status-tier2', 'status-visio', 'status-red', 'status-gray');
+            if (val.includes("TIER 1")) card.classList.add('status-tier1');
+            else if (val.includes("TIER 2")) card.classList.add('status-tier2');
+            else if (val.includes("VISIO")) card.classList.add('status-visio');
+            else if (val.includes("OFF")) card.classList.add('status-red');
+            else card.classList.add('status-gray');
+        }
+
+        // Load Dashboard Header Data
+        async function updateDashboard() {
+            try {
+                const response = await fetch(dashboardCsvUrl);
+                const text = await response.text();
+                const rawRows = text.split('\n').filter(r => r.trim() !== "");
+                const lastRow = parseCSVLine(rawRows[rawRows.length - 1]);
+
+                document.getElementById('iskra-date').innerText = lastRow[1] || "-";
+                document.getElementById('iskra-work').innerText = lastRow[2] || "-";
+                document.getElementById('svet-date').innerText = lastRow[4] || "-";
+                document.getElementById('svet-work').innerText = lastRow[5] || "-";
+
+                applyStatusColor('iskra-work-card', lastRow[7] || "");
+                applyStatusColor('svet-work-card', lastRow[9] || "");
+            } catch (e) { console.error("Dashboard error", e); }
+        }
+
+        // Load Table Data
+        async function loadTable() {
+            try {
+                const response = await fetch(tableCsvUrl);
+                const csvText = await response.text();
+                const rows = csvText.split(/\r?\n/);
+                
+                let tableHtml = `<table>
+                    <thead>
+                        <tr>
+                            <th>PENYULANG</th>
+                            <th>TIER 1</th>
+                            <th>TIER 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+                for (let i = 1; i < rows.length; i++) {
+                    const col = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                    if (!col[0] || col[0].trim() === "") continue;
+
+                    const name = col[0].replace(/"/g, "").trim();
+                    const tgl1 = col[1] ? col[1].replace(/"/g, "").trim() : "";
+                    const tgl2 = col[2] ? col[2].replace(/"/g, "").trim() : "";
+                    const p1 = clean(col[4]);
+                    const p2 = clean(col[6]);
+                    
+                    const links = [col[7], col[8], col[9], col[10], col[11]].map(l => {
+                        let cleanL = l ? l.trim().replace(/"/g, "") : "#";
+                        return cleanL === "" ? "#" : cleanL;
+                    });
+
+                    const getBtnClass = (link, baseClass) => (link === "#" || link.length < 10) ? `${baseClass} btn-empty` : baseClass;
+
+                    tableHtml += `
+                        <tr>
+                            <td class="penyulang-name">
+                                ${name}<br><br>
+                                <div class="btn-group">
+                                    <a href="${links[4]}" target="_blank" class="btn ${getBtnClass(links[4], 'btn-navy')}">VSD M</a>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="date-label">${tgl1}</span>
+                                <div class="bar-container">
+                                    <div class="bar-text">${p1.toFixed(1)}%</div>
+                                    <div id="bar1-${i}" class="bar-fill blue-fill"></div>
+                                </div>
+                                <div class="btn-group">
+                                    <a href="${links[0]}" target="_blank" class="btn ${getBtnClass(links[0], 'btn-biru')}">PDF</a>
+                                    <a href="${links[2]}" target="_blank" class="btn ${getBtnClass(links[2], 'btn-biru')}">VSD</a>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="date-label">${tgl2}</span>
+                                <div class="bar-container">
+                                    <div class="bar-text">${p2.toFixed(1)}%</div>
+                                    <div id="bar2-${i}" class="bar-fill orange-fill"></div>
+                                </div>
+                                <div class="btn-group">
+                                    <a href="${links[1]}" target="_blank" class="btn ${getBtnClass(links[1], 'btn-orange')}">PDF</a>
+                                    <a href="${links[3]}" target="_blank" class="btn ${getBtnClass(links[3], 'btn-orange')}">VSD</a>
+                                </div>
+                            </td>
+                        </tr>`;
+                }
+                tableHtml += `</tbody></table>`;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('display-tabel').innerHTML = tableHtml;
+
+                // Animate bars after rendering
+                setTimeout(() => {
+                    for (let i = 1; i < rows.length; i++) {
+                        const col = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                        if (col[0]) {
+                            if(document.getElementById(`bar1-${i}`)) document.getElementById(`bar1-${i}`).style.width = clean(col[4]) + '%';
+                            if(document.getElementById(`bar2-${i}`)) document.getElementById(`bar2-${i}`).style.width = clean(col[6]) + '%';
+                        }
+                    }
+                }, 300);
+            } catch (e) { document.getElementById('loading').innerHTML = "Gagal memuat data."; }
+        }
+
+        // Floating Navbar Logic
+        const trigger = document.getElementById('pop-trigger');
+        const popup = document.getElementById('nav-popup');
+        const closeBtn = document.getElementById('pop-close');
+
+        trigger.onclick = (e) => { e.stopPropagation(); popup.classList.toggle('active'); };
+        closeBtn.onclick = () => popup.classList.remove('active');
+        document.onclick = (e) => { if(!popup.contains(e.target)) popup.classList.remove('active'); };
+
+        // Initial Load
+        updateDashboard();
+        loadTable();
+        setInterval(updateDashboard, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspec Gardu - Adjie Almanda Professional</title>
+
+    <!-- LEAFLET -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --navy-accent: #0a192f;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-lux: 0 8px 32px rgba(0, 0, 0, 0.25);
+            --deep-navy: #1a365d;
+
+            --lbs-color: #0369a1;
+            --threeway-color: #b45309;
+            --acr-color: #6d28d9;
+            --manual-color: #334155;
+            --faulty-color: #991b1b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* ================= HEADER ================= */
+
+        .header-overlay {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .shimmer-text {
+            margin: 0;
+            padding: 0;
+
+            font-size: 18px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            line-height: 1.1;
+            color: #ffffff;
+
+            background:
+                linear-gradient(to right,
+                    #1a365d 0%,
+                    #1a365d 40%,
+                    #ffffff 50%,
+                    #1a365d 60%,
+                    #1a365d 100%);
+
+            background-size: 300% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+            animation: textShine 10s ease-in-out infinite;
+        }
+
+        .search-container {
+            margin-top: 14px;
+
+            width: 85%;
+            max-width: 290px;
+
+            display: flex;
+            align-items: center;
+
+            padding: 5px 12px;
+
+            border-radius: 18px;
+
+            background: rgba(255, 255, 255, 0.88);
+
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+
+            border: 1px solid rgba(255, 255, 255, 0.25);
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+
+            pointer-events: auto;
+        }
+
+        .search-icon {
+            color: #0ea5e9;
+            font-size: 13px;
+            margin-right: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            border: none;
+            outline: none;
+
+            background: transparent;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            color: #1e293b;
+        }
+
+        /* ================= FLOATING BUTTON ================= */
+
+        .popup-title {
+    margin: 0;
+    padding: 0;
+
+    font-size: 16px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    line-height: 1.2;
+
+    background: linear-gradient(
+        to right,
+        #ffffff 0%,
+        #ffffff 40%,
+        #7dd3fc 50%,
+        #ffffff 60%,
+        #ffffff 100%
+    );
+
+    background-size: 300% auto;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+    animation: textShine 10s ease-in-out infinite;
+}
+
+        .floating-trigger {
+            position: fixed;
+
+            bottom: 30px;
+            right: 25px;
+
+            width: 60px;
+            height: 60px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: var(--navy-accent);
+
+            border: 2px solid var(--glass-border);
+
+            box-shadow: var(--shadow-lux);
+
+            cursor: pointer;
+
+            z-index: 10001;
+
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .floating-trigger:hover {
+            transform: scale(1.08);
+        }
+
+        .bolt-icon {
+            width: 25px;
+            height: 35px;
+            position: relative;
+        }
+
+        .bolt-icon::before,
+        .bolt-icon::after {
+            content: '';
+
+            position: absolute;
+
+            width: 14px;
+            height: 18px;
+
+            background: #fff;
+
+            transform: skewX(-20deg);
+        }
+
+        .bolt-icon::before {
+            top: 0;
+            left: 3px;
+
+            clip-path: polygon(100% 0, 0 100%, 100% 100%);
+        }
+
+        .bolt-icon::after {
+            bottom: 1px;
+            right: 2px;
+
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+
+        /* ================= NAV POPUP ================= */
+
+        .nav-popup {
+            position: fixed;
+
+            bottom: 100px;
+            right: 25px;
+
+            width: 220px;
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 14px 0;
+
+            border-radius: 20px;
+
+            background: var(--glass-bg);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border: 1px solid var(--glass-border);
+
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+
+            opacity: 0;
+            visibility: hidden;
+
+            transform: scale(0.8) translateY(20px);
+            transform-origin: bottom right;
+
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+            z-index: 10000;
+        }
+
+        .nav-popup.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        .nav-item {
+            text-decoration: none;
+
+            color: var(--navy-accent);
+
+            font-size: 13px;
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+
+            padding: 12px 20px;
+
+            transition: 0.3s;
+
+            opacity: 0.85;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.18);
+
+            padding-left: 26px;
+
+            opacity: 1;
+        }
+
+        /* ================= FOOTER ================= */
+
+        .footer-overlay {
+            position: fixed;
+
+            bottom: 15px;
+            width: 100%;
+
+            display: flex;
+            justify-content: center;
+
+            z-index: 1000;
+
+            pointer-events: none;
+        }
+
+        .footer-text {
+            font-size: 10px;
+            font-weight: 700;
+
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+
+            background:
+                linear-gradient(
+                    115deg,
+                    #94a3b8 0%,
+                    #94a3b8 45%,
+                    #ffffff 50%,
+                    #00d2ff 53%,
+                    #94a3b8 56%,
+                    #94a3b8 100%
+                );
+
+            background-size: 300% auto;
+
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+            animation: lightningStrike 6s ease-in-out infinite;
+        }
+
+        /* ================= MARKERS ================= */
+
+        .marker-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .marker-label {
+            background: rgba(15, 23, 42, 0.92);
+
+            color: #fff;
+
+            padding: 2px 8px;
+
+            border-radius: 6px;
+
+            font-size: 9px;
+            font-weight: 900;
+
+            margin-bottom: 5px;
+
+            white-space: nowrap;
+
+            border: 1px solid rgba(255, 255, 255, 0.15);
+
+            text-transform: uppercase;
+        }
+
+        .marker-pin {
+            width: 28px;
+            height: 28px;
+
+            border-radius: 50% 50% 50% 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            transform: rotate(-45deg);
+
+            border: 2.5px solid #fff;
+
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .marker-pin i {
+            transform: rotate(45deg);
+            color: #fff;
+            font-size: 11px;
+        }
+
+        /* ================= FAULTY PULSE ================= */
+
+        .pulse-faulty {
+            animation: pulseDeepRed 1.5s infinite;
+            background-color: var(--faulty-color) !important;
+        }
+
+        /* ================= POPUP ================= */
+
+        .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.95) !important;
+
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            width: 250px !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 0 !important;
+            width: 100% !important;
+        }
+
+        .card-header {
+            padding: 12px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .h-faulty {
+            background: var(--faulty-color);
+        }
+
+        .h-lbs {
+            background: var(--lbs-color);
+        }
+
+        .h-3way {
+            background: var(--threeway-color);
+        }
+
+        .h-acr {
+            background: var(--acr-color);
+        }
+
+        .h-manual {
+            background: var(--manual-color);
+        }
+
+        .card-body {
+            padding: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 9px;
+            font-weight: 900;
+
+            color: #475569;
+
+            margin: 12px 0 6px;
+
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+
+            border-left: 3px solid currentColor;
+
+            padding-left: 6px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .box {
+            background: #fff;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            padding: 6px;
+
+            text-align: center;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            color: #0f172a;
+        }
+
+        .img-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+
+            margin-top: 6px;
+        }
+
+        .img-t {
+            width: 100%;
+            height: 55px;
+
+            object-fit: cover;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .pole-h {
+            width: 100%;
+            height: 140px;
+
+            object-fit: contain;
+
+            background: #020617;
+
+            border-radius: 12px;
+
+            margin-top: 8px;
+        }
+
+        .btn-directions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            background: #0f172a;
+
+            color: #fff !important;
+
+            padding: 14px;
+
+            border-radius: 12px;
+
+            text-decoration: none;
+
+            font-weight: 800;
+            font-size: 12px;
+
+            letter-spacing: 1px;
+            text-transform: uppercase;
+
+            margin-top: 15px;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-directions i {
+            font-size: 14px;
+            color: #00d2ff;
+        }
+
+        /* ================= ANIMATION ================= */
+
+        @keyframes textShine {
+            0% {
+                background-position: 150% center;
+            }
+
+            35% {
+                background-position: -50% center;
+            }
+
+            100% {
+                background-position: -50% center;
+            }
+        }
+
+        @keyframes lightningStrike {
+            0% {
+                background-position: 150% center;
+            }
+
+            5% {
+                background-position: -50% center;
+                filter: brightness(1.8);
+            }
+
+            10% {
+                background-position: -50% center;
+            }
+
+            100% {
+                background-position: -50% center;
+            }
+        }
+
+        @keyframes pulseDeepRed {
+            0% {
+                transform: rotate(-45deg) scale(0.95);
+                box-shadow: 0 0 0 0 rgba(153, 27, 27, 0.7);
+            }
+
+            70% {
+                transform: rotate(-45deg) scale(1.1);
+                box-shadow: 0 0 0 12px rgba(153, 27, 27, 0);
+            }
+
+            100% {
+                transform: rotate(-45deg) scale(0.95);
+                box-shadow: 0 0 0 0 rgba(153, 27, 27, 0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-text {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <div class="header-overlay">
+
+        <h1 class="shimmer-text">
+            Switching Maps & Progress Eviden
+        </h1>
+
+        <h1 class="shimmer-text">
+            Tanjungpandan
+        </h1>
+
+        <div class="search-container">
+
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Cari Kode Switching.."
+            >
+
+        </div>
+
+    </div>
+
+    <!-- MAP -->
+
+    <div id="map"></div>
+
+    <!-- FLOATING NAV -->
+
+    <div class="floating-trigger" id="pop-trigger">
+        <div class="bolt-icon"></div>
+    </div>
+
+    <div class="nav-popup" id="nav-popup">
+
+        <a href="filepage.html" class="nav-item">
+            Home
+        </a>
+
+        <a href="gardupage.html" class="nav-item">
+            Gardu
+        </a>
+
+        <a href="gardumappage.html" class="nav-item">
+            Gardu Maps
+        </a>
+
+        <a href="switchingpage.html" class="nav-item">
+            Switching
+        </a>
+
+        <a href="switchingmappage.html" class="nav-item">
+            Switching Maps
+        </a>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="footer-overlay">
+        <p class="footer-text">
+            © 2026 Adjie Almanda. All Rights Reserved.
+        </p>
+    </div>
+
+    <!-- LEAFLET -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        const csvUrl =
+            "https://docs.google.com/spreadsheets/d/e/2PACX-1vQr9Ew6aRGYyZWt20wPxQmGtBCECP8SpqKaXkN6K0IkVmoLFt47cUlqioQhqCRRwBih-1qfqAdKiyvy/pub?gid=996027198&single=true&output=csv";
+
+        /* MAP */
+
+        const map = L.map('map', {
+            autoPanPaddingTopLeft: L.point(5, 80),
+            autoPanPaddingBottomRight: L.point(5, 5)
+        }).setView([-2.74, 107.63], 12);
+
+        L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+        ).addTo(map);
+
+        /* NAVIGATION */
+
+        const trigger = document.getElementById('pop-trigger');
+        const popup = document.getElementById('nav-popup');
+
+        trigger.addEventListener('click', () => {
+            popup.classList.toggle('active');
+        });
+
+        window.addEventListener('click', (e) => {
+
+            if (
+                !trigger.contains(e.target) &&
+                !popup.contains(e.target)
+            ) {
+                popup.classList.remove('active');
+            }
+
+        });
+
+        /* CLEAN VALUE */
+
+        function cleanVal(v) {
+
+            if (!v) return "0";
+
+            let cleaned = v
+                .toString()
+                .replace(/,/g, '.')
+                .replace(/[^\d.-]/g, '');
+
+            return cleaned || "0";
+        }
+
+        /* MARKERS */
+
+        let allMarkers = [];
+
+        function getIcon(name, type, status) {
+
+            let color = "var(--manual-color)";
+            let icon = "fa-bolt";
+
+            const isFaulty = status.includes("FAULTY");
+
+            if (isFaulty) {
+
+                color = "var(--faulty-color)";
+                icon = "fa-triangle-exclamation";
+
+            } else {
+
+                if (type.includes("LBS")) {
+                    color = "var(--lbs-color)";
+                    icon = "fa-toggle-on";
+                }
+
+                else if (type.includes("3WAY")) {
+                    color = "var(--threeway-color)";
+                    icon = "fa-code-branch";
+                }
+
+                else if (type.includes("ACR")) {
+                    color = "var(--acr-color)";
+                    icon = "fa-rss";
+                }
+
+                else if (type.includes("MANUAL")) {
+                    color = "var(--manual-color)";
+                    icon = "fa-hand-pointer";
+                }
+            }
+
+            return L.divIcon({
+
+                className: 'custom-div',
+
+                html: `
+                <div class="marker-container">
+
+                    <div class="marker-label">
+                        ${name}
+                    </div>
+
+                    <div
+                        class="marker-pin ${isFaulty ? 'pulse-faulty' : ''}"
+                        style="background-color:${color}"
+                    >
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+
+                </div>
+                `,
+
+                iconSize: [80, 50],
+                iconAnchor: [40, 50]
+            });
+        }
+
+        /* INIT */
+
+        async function init() {
+
+            try {
+
+                const res = await fetch(csvUrl);
+                const text = await res.text();
+
+                const rows = text.split('\n').slice(1);
+
+                const bounds = [];
+
+                rows.forEach(row => {
+
+                    const col = row
+                        .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+                        .map(v => v.replace(/^"|"$/g, '').trim());
+
+                    if (!col[3]) return;
+
+                    const latlng = col[3].split(',').map(Number);
+
+                    const name = col[1] || "UNIT";
+                    const type = (col[2] || "").toUpperCase();
+                    const status = (col[11] || "").toUpperCase();
+
+                    const isFaulty = status.includes("FAULTY");
+
+                    let hClass =
+                        isFaulty
+                            ? "h-faulty"
+                            : type.includes("LBS")
+                                ? "h-lbs"
+                                : type.includes("3WAY")
+                                    ? "h-3way"
+                                    : type.includes("ACR")
+                                        ? "h-acr"
+                                        : "h-manual";
+
+                    const popupHtml = `
+                    <div class="card-header ${hClass}">
+
+                        <h1 class="popup-title">
+                            ${name}
+                        </h1>
+
+                        <div style="
+                            font-size:9px;
+                            opacity:0.8;
+                            font-weight:700;
+                            text-transform:uppercase;
+                            margin-top:2px;
+                        ">
+                            ${type} | ${col[0]}
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div
+                            class="section-title"
+                            style="color:${isFaulty ? '#991b1b' : '#0369a1'}"
+                        >
+                            STATUS
+                        </div>
+
+                        <div style="
+                            font-size:11px;
+                            font-weight:800;
+                            color:${isFaulty ? '#b91c1c' : '#15803d'};
+                            margin-left:10px;
+                        ">
+                            ${status} — ${col[12] || 'NORMAL'}
+                        </div>
+
+                        <div class="section-title">
+                            THERMAL
+                        </div>
+
+                        <div class="grid-3">
+
+                            <div class="box">
+                                ${cleanVal(col[13])}°C
+                            </div>
+
+                            <div class="box">
+                                ${cleanVal(col[14])}°C
+                            </div>
+
+                            <div class="box">
+                                ${cleanVal(col[15])}°C
+                            </div>
+
+                        </div>
+
+                        <div class="img-row">
+
+                            <img
+                                src="${col[19]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                            <img
+                                src="${col[20]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                            <img
+                                src="${col[21]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                        </div>
+
+                        <div class="section-title">
+                            CRYSOUND
+                        </div>
+
+                        <div class="grid-3">
+
+                            <div class="box">
+                                ${cleanVal(col[16])}dB
+                            </div>
+
+                            <div class="box">
+                                ${cleanVal(col[17])}dB
+                            </div>
+
+                            <div class="box">
+                                ${cleanVal(col[18])}dB
+                            </div>
+
+                        </div>
+
+                        <div class="img-row">
+
+                            <img
+                                src="${col[22]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                            <img
+                                src="${col[23]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                            <img
+                                src="${col[24]}"
+                                class="img-t"
+                                onclick="window.open(this.src)"
+                            >
+
+                        </div>
+
+                        <div class="section-title">
+                            DOKUMENTASI
+                        </div>
+
+                        <img
+                            src="${col[25]}"
+                            class="pole-h"
+                            onclick="window.open(this.src)"
+                        >
+
+                        <a
+                            href="https://www.google.com/maps/dir/?api=1&destination=${latlng[0]},${latlng[1]}"
+                            target="_blank"
+                            class="btn-directions"
+                        >
+
+                            <i class="fa-solid fa-location-arrow"></i>
+
+                            DIRECTIONS
+
+                        </a>
+
+                    </div>
+                    `;
+
+                    const marker = L.marker(
+                        [latlng[0], latlng[1]],
+                        {
+                            icon: getIcon(name, type, status)
+                        }
+                    )
+                    .addTo(map)
+                    .bindPopup(popupHtml);
+
+                    allMarkers.push({
+                        name: name.toLowerCase(),
+                        marker: marker
+                    });
+
+                    bounds.push([
+                        latlng[0],
+                        latlng[1]
+                    ]);
+
+                });
+
+                if (bounds.length > 0) {
+
+                    map.fitBounds(bounds, {
+                        padding: [60, 60]
+                    });
+
+                }
+
+            } catch (e) {
+
+                console.error(e);
+
+            }
+        }
+
+        /* SEARCH */
+
+        document
+            .getElementById('searchInput')
+            .addEventListener('input', function (e) {
+
+                const value = e.target.value.toLowerCase();
+
+                if (value.length < 2) return;
+
+                const found = allMarkers.find(
+                    m => m.name.includes(value)
+                );
+
+                if (found) {
+
+                    map.flyTo(
+                        found.marker.getLatLng(),
+                        16,
+                        {
+                            duration: 1.5
+                        }
+                    );
+
+                    setTimeout(() => {
+                        found.marker.openPopup();
+                    }, 1500);
+                }
+
+            });
+
+        /* START */
+
+        init();
+
+    </script>
+
+</body>
+
+</html>
